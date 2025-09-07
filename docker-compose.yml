@@ -15,6 +15,8 @@ services:
       context: ./api-products
       dockerfile: Dockerfile
     container_name: products-api
+    env_file:
+      - ./api-products/.env
     ports:
       - "8080:8080"
     depends_on:
