@@ -1,0 +1,21 @@
+services:
+  productsdb:
+    image: postgres:16
+    container_name: productsdb
+    env_file:
+      - ./api-products/.env
+    ports:
+      - "5432:5432"
+    restart: always
+    volumes:
+      - ./api-products/src/main/resources/db:/docker-entrypoint-initdb.d:ro
+
+  products-api:
+    build:
+      context: ./api-products
+      dockerfile: Dockerfile
+    container_name: products-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - productsdb
