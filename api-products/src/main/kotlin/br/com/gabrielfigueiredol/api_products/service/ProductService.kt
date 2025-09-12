@@ -2,6 +2,7 @@ package br.com.gabrielfigueiredol.api_products.service
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
+import br.com.gabrielfigueiredol.api_products.exceptions.ProductNotFoundException
 import br.com.gabrielfigueiredol.api_products.repository.IProductRepository
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -33,5 +34,22 @@ class ProductService(private val productRepository: IProductRepository) {
         val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
         logger.info("[TRANSACTIONAL] Product created in $time with id: ${product.id}")
         return product.id
+    }
+
+    fun getById(productId: String): Product? {
+        val (product, timeTaken) = measureTimedValue {
+            val product = productRepository.getById(productId)
+            product
+        }
+
+        val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
+
+        if (product == null) {
+            logger.info("Get product with id $productId from $time with id: $productId not found")
+            throw ProductNotFoundException("Produto não encontrado")
+        }
+
+        logger.info("Get product with id $productId from $time with id: $productId")
+        return product
     }
 }

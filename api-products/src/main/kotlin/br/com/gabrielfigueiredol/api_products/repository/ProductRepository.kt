@@ -1,6 +1,7 @@
 package br.com.gabrielfigueiredol.api_products.repository
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.util.ProductMapper
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.stereotype.Repository
@@ -24,9 +25,18 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
     }
 
     override fun getById(id: String): Product? {
-        TODO("Not yet implemented")
-    }
+        val sql = """
+            SELECT id, name, description, price, quantity, created_at, updated_at
+            FROM products
+            WHERE id = ?
+    """.trimIndent()
 
+        return jdbcTemplate.query(sql, { ps ->
+            ps.setString(1, id)
+        }) { rs, _ ->
+            ProductMapper.fromResultSet(rs)
+        }.firstOrNull()
+    }
     override fun getAll(): List<Product> {
         TODO("Not yet implemented")
     }
@@ -37,17 +47,5 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
 
     override fun delete(id: String) {
         TODO("Not yet implemented")
-    }
-
-    private val rowMapper = RowMapper { rs: ResultSet, _: Int ->
-        Product(
-            id = rs.getString("id"),
-            name = rs.getString("name"),
-            description = rs.getString("description"),
-            price = rs.getBigDecimal("price"),
-            quantity = rs.getInt("quantity"),
-            createdAt = rs.getTimestamp("created_at")?.toLocalDateTime(),
-            updatedAt = rs.getTimestamp("updated_at")?.toLocalDateTime()
-        )
     }
 }
