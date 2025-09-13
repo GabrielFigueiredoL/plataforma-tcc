@@ -14,7 +14,8 @@ object ProductMapper {
             price = rs.getBigDecimal("price") ?: BigDecimal.ZERO,
             quantity = rs.getInt("quantity"),
             createdAt = rs.getTimestamp("created_at").toLocalDateTime(),
-            updatedAt = rs.getTimestamp("updated_at").toLocalDateTime()
+            updatedAt = rs.getTimestamp("updated_at").toLocalDateTime(),
+            isActive = rs.getBoolean("is_active")
         )
     }
 }

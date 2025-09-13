@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import kotlin.time.DurationUnit
+import kotlin.time.measureTime
 import kotlin.time.measureTimedValue
 
 @Service
@@ -45,11 +46,24 @@ class ProductService(private val productRepository: IProductRepository) {
         val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
 
         if (product == null) {
-            logger.info("Get product with id $productId from $time with id: $productId not found")
+            logger.info("Get product in $time with id: $productId not found")
             throw ProductNotFoundException("Produto não encontrado")
         }
 
-        logger.info("Get product with id $productId from $time with id: $productId")
+        logger.info("Get product in $time with id: $productId")
         return product
+    }
+
+    @Transactional
+    fun deleteById(productId: String) {
+        val timeTaken = measureTime {
+            if (this.getById(productId) != null) {
+                productRepository.delete(productId)
+            }
+        }
+
+        val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
+
+        logger.info("[TRANSACTIONAL] Deleted product in time $time with id: $productId")
     }
 }

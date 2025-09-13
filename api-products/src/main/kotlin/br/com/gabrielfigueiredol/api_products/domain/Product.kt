@@ -11,5 +11,6 @@ data class Product (
     val price: BigDecimal,
     val quantity: Int,
     val createdAt: LocalDateTime? = null,
-    val updatedAt: LocalDateTime? = null
+    val updatedAt: LocalDateTime? = null,
+    val isActive: Boolean = true
 )

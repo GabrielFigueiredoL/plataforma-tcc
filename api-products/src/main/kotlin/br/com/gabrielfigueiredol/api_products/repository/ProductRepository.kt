@@ -26,7 +26,7 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
 
     override fun getById(id: String): Product? {
         val sql = """
-            SELECT id, name, description, price, quantity, created_at, updated_at
+            SELECT id, name, description, price, quantity, created_at, updated_at, is_active
             FROM products
             WHERE id = ?
     """.trimIndent()
@@ -45,7 +45,13 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
         TODO("Not yet implemented")
     }
 
-    override fun delete(id: String) {
-        TODO("Not yet implemented")
+    override fun delete(id: String): Boolean {
+        val sql = """
+            UPDATE products
+            SET is_active = false, updated_at = NOW()
+            WHERE id = ?
+    """.trimIndent()
+
+        return jdbcTemplate.update(sql, id) > 0
     }
 }
