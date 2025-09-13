@@ -38,7 +38,14 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
         }.firstOrNull()
     }
     override fun getAll(): List<Product> {
-        TODO("Not yet implemented")
+        val sql = """
+            SELECT id, name, description, price, quantity, created_at, updated_at, is_active
+            FROM products
+    """.trimIndent()
+
+        return jdbcTemplate.query(sql) { rs, _ ->
+            ProductMapper.fromResultSet(rs)
+        }
     }
 
     override fun update(product: Product) {

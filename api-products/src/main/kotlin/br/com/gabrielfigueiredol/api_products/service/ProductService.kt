@@ -37,6 +37,19 @@ class ProductService(private val productRepository: IProductRepository) {
         return product.id
     }
 
+    fun getAll(): List<Product> {
+        val (productsList, timeTaken) = measureTimedValue {
+            val productsList = productRepository.getAll()
+            productsList
+        }
+
+        val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
+
+        logger.info("Get all products in $time")
+
+        return productsList
+    }
+
     fun getById(productId: String): Product? {
         val (product, timeTaken) = measureTimedValue {
             val product = productRepository.getById(productId)

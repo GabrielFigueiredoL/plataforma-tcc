@@ -23,6 +23,12 @@ class ProductApi(private val productService: ProductService) {
         return ResponseEntity.status(HttpStatus.CREATED).body(id)
     }
 
+    @GetMapping
+    fun getAll(): ResponseEntity<List<Product>> {
+        val productsList = productService.getAll()
+        return ResponseEntity.status(HttpStatus.OK).body(productsList)
+    }
+
     @GetMapping("/{id}")
     fun getById(@PathVariable id: String): ResponseEntity<Product> {
         val product = productService.getById(id)
