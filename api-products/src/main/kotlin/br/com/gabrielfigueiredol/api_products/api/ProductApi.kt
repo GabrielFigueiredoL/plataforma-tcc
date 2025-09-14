@@ -1,6 +1,7 @@
 package br.com.gabrielfigueiredol.api_products.api
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.api_products.dto.AddProductsQuantityDTO
 import br.com.gabrielfigueiredol.api_products.dto.BuyDTO
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
 import br.com.gabrielfigueiredol.api_products.dto.UpdateProductDTO
@@ -54,5 +55,11 @@ class ProductApi(private val productService: ProductService) {
     fun buy(@RequestBody buyList: List<BuyDTO>): ResponseEntity<Void> {
         productService.buy(buyList)
         return ResponseEntity.noContent().build()
+    }
+
+    @PatchMapping("/add")
+    fun addProductQuantity(@Valid @RequestBody productDTO: AddProductsQuantityDTO): ResponseEntity<Product> {
+        val product = productService.addProductsQuantity(productDTO)
+        return ResponseEntity.status(HttpStatus.OK).body(product)
     }
 }

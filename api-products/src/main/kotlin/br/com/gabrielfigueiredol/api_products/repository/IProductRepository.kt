@@ -10,4 +10,5 @@ interface IProductRepository {
     fun update(product: Product): Product
     fun delete(id: String): Boolean
     fun buy(product: BuyDTO): Boolean
+    fun addQuantity(productId: String, quantity: Int): Boolean
 }

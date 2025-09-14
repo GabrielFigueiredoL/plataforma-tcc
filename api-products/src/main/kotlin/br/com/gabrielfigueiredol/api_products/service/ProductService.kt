@@ -1,10 +1,12 @@
 package br.com.gabrielfigueiredol.api_products.service
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.api_products.dto.AddProductsQuantityDTO
 import br.com.gabrielfigueiredol.api_products.dto.BuyDTO
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
 import br.com.gabrielfigueiredol.api_products.dto.UpdateProductDTO
 import br.com.gabrielfigueiredol.api_products.exceptions.FailedBuyException
+import br.com.gabrielfigueiredol.api_products.exceptions.FailedToAddQuantityException
 import br.com.gabrielfigueiredol.api_products.exceptions.ProductNotFoundException
 import br.com.gabrielfigueiredol.api_products.repository.IProductRepository
 import org.slf4j.Logger
@@ -90,7 +92,6 @@ class ProductService(private val productRepository: IProductRepository) {
                 name = productDTO.name?: product.name,
                 description = productDTO.description?: product.description,
                 price = productDTO.price?.takeIf { it > BigDecimal.ZERO } ?: product.price,
-                quantity = productDTO.quantity?.takeIf { it > 0 } ?: product.quantity,
             )
 
             val updatedProduct = productRepository.update(updateProductCopy)
@@ -121,5 +122,24 @@ class ProductService(private val productRepository: IProductRepository) {
         val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
 
         logger.info("[TRANSACTIONAL] Buy product(s) in time $time with products [${productList.joinToString { "id: ${it.id} qtd: ${it.quantity}" }}]")
+    }
+
+    @Transactional
+    fun addProductsQuantity(dto: AddProductsQuantityDTO): Product {
+        val (isUpdated, timeTaken) = measureTimedValue {
+            this.getById(dto.id)
+            val isUpdated = productRepository.addQuantity(dto.id, dto.quantity)
+            isUpdated
+        }
+
+        if (isUpdated) {
+            val product = this.getById(dto.id)
+            val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
+
+            logger.info("[TRANSACTIONAL] Add ${dto.quantity} to product in time $time with id: ${dto.id}")
+            return product
+        } else {
+            throw FailedToAddQuantityException("Erro ao adicionar estoque")
+        }
     }
 }

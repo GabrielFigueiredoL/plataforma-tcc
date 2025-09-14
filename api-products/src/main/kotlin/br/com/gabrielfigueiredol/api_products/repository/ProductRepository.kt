@@ -78,4 +78,14 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
 
         return jdbcTemplate.update(sql, product.quantity, product.id, product.quantity) > 0
     }
+
+    override fun addQuantity(productId: String, quantity: Int): Boolean {
+        val sql = """
+            UPDATE products
+            set quantity = quantity + ?
+            WHERE id = ?
+        """.trimIndent()
+
+        return jdbcTemplate.update(sql, quantity, productId) > 0
+    }
 }

@@ -1,6 +1,7 @@
 package br.com.gabrielfigueiredol.api_products.infra
 
 import br.com.gabrielfigueiredol.api_products.exceptions.FailedBuyException
+import br.com.gabrielfigueiredol.api_products.exceptions.FailedToAddQuantityException
 import br.com.gabrielfigueiredol.api_products.exceptions.ProductNotFoundException
 import br.com.gabrielfigueiredol.api_products.service.ProductService
 import com.fasterxml.jackson.databind.exc.MismatchedInputException
@@ -50,5 +51,11 @@ class GlobalExceptionHandler {
     fun handleFailedBuy(ex: FailedBuyException): ResponseEntity<String> {
         logger.error(ex.message, ex)
         return ResponseEntity(ex.message, HttpStatus.CONFLICT)
+    }
+
+    @ExceptionHandler(FailedToAddQuantityException::class)
+    fun handleFailedToAddQuantity(ex: FailedToAddQuantityException): ResponseEntity<String> {
+        logger.error(ex.message, ex)
+        return ResponseEntity(ex.message, HttpStatus.INTERNAL_SERVER_ERROR)
     }
 }
