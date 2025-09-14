@@ -3,9 +3,7 @@ package br.com.gabrielfigueiredol.api_products.repository
 import br.com.gabrielfigueiredol.api_products.domain.Product
 import br.com.gabrielfigueiredol.util.ProductMapper
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.jdbc.core.RowMapper
 import org.springframework.stereotype.Repository
-import java.sql.ResultSet
 
 @Repository
 class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepository {
@@ -48,9 +46,17 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
         }
     }
 
-    override fun update(product: Product) {
-        TODO("Not yet implemented")
+    override fun update(product: Product): Product {
+        val sql = """
+            UPDATE products
+            SET name = ?, description = ?, price = ?, quantity = ? WHERE id = ?
+        """.trimIndent()
+
+        jdbcTemplate.update(sql, product.name, product.description, product.price, product.quantity, product.id)
+
+        return this.getById(product.id)!!
     }
+
 
     override fun delete(id: String): Boolean {
         val sql = """

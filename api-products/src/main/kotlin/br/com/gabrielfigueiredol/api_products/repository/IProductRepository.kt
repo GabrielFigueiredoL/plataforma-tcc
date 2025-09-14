@@ -6,6 +6,6 @@ interface IProductRepository {
     fun create(product: Product)
     fun getById(id: String): Product?
     fun getAll(): List<Product>
-    fun update(product: Product)
+    fun update(product: Product): Product
     fun delete(id: String): Boolean
 }

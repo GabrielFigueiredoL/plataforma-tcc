@@ -3,7 +3,6 @@ package br.com.gabrielfigueiredol.util
 import br.com.gabrielfigueiredol.api_products.domain.Product
 import java.math.BigDecimal
 import java.sql.ResultSet
-import java.time.Instant
 
 object ProductMapper {
     fun fromResultSet(rs: ResultSet): Product {

@@ -2,6 +2,7 @@ package br.com.gabrielfigueiredol.api_products.api
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
+import br.com.gabrielfigueiredol.api_products.dto.UpdateProductDTO
 import br.com.gabrielfigueiredol.api_products.service.ProductService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestBody
 
@@ -39,5 +41,11 @@ class ProductApi(private val productService: ProductService) {
     fun deleteById(@PathVariable id: String): ResponseEntity<Void> {
         productService.deleteById(id)
         return ResponseEntity.noContent().build()
+    }
+
+    @PatchMapping("/{id}")
+    fun update(@PathVariable id: String, @Valid @RequestBody productDTO: UpdateProductDTO): ResponseEntity<Product> {
+        val product = productService.update(id, productDTO)
+        return ResponseEntity.status(HttpStatus.OK).body(product)
     }
 }
