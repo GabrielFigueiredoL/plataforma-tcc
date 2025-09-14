@@ -1,6 +1,7 @@
 package br.com.gabrielfigueiredol.api_products.repository
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.api_products.dto.BuyDTO
 import br.com.gabrielfigueiredol.util.ProductMapper
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -66,5 +67,15 @@ class ProductRepository (private val jdbcTemplate: JdbcTemplate) : IProductRepos
     """.trimIndent()
 
         return jdbcTemplate.update(sql, id) > 0
+    }
+
+    override fun buy(product: BuyDTO): Boolean {
+        val sql = """
+            UPDATE products
+            SET quantity = quantity - ?
+            WHERE id = ? AND quantity >= ?
+        """.trimIndent()
+
+        return jdbcTemplate.update(sql, product.quantity, product.id, product.quantity) > 0
     }
 }

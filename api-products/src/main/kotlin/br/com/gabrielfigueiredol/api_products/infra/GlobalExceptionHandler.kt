@@ -1,5 +1,6 @@
 package br.com.gabrielfigueiredol.api_products.infra
 
+import br.com.gabrielfigueiredol.api_products.exceptions.FailedBuyException
 import br.com.gabrielfigueiredol.api_products.exceptions.ProductNotFoundException
 import br.com.gabrielfigueiredol.api_products.service.ProductService
 import com.fasterxml.jackson.databind.exc.MismatchedInputException
@@ -39,8 +40,15 @@ class GlobalExceptionHandler {
         return ResponseEntity(errors, HttpStatus.BAD_REQUEST)
     }
 
-    @ExceptionHandler   (ProductNotFoundException  ::class)
+    @ExceptionHandler(ProductNotFoundException  ::class)
     fun handleProductNotFound(ex: ProductNotFoundException): ResponseEntity<String> {
+        logger.error(ex.message, ex)
         return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler(FailedBuyException::class)
+    fun handleFailedBuy(ex: FailedBuyException): ResponseEntity<String> {
+        logger.error(ex.message, ex)
+        return ResponseEntity(ex.message, HttpStatus.CONFLICT)
     }
 }

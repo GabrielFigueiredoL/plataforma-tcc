@@ -1,8 +1,10 @@
 package br.com.gabrielfigueiredol.api_products.service
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.api_products.dto.BuyDTO
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
 import br.com.gabrielfigueiredol.api_products.dto.UpdateProductDTO
+import br.com.gabrielfigueiredol.api_products.exceptions.FailedBuyException
 import br.com.gabrielfigueiredol.api_products.exceptions.ProductNotFoundException
 import br.com.gabrielfigueiredol.api_products.repository.IProductRepository
 import org.slf4j.Logger
@@ -61,8 +63,7 @@ class ProductService(private val productRepository: IProductRepository) {
         val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
 
         if (product == null) {
-            logger.info("Get product in $time with id: $productId not found")
-            throw ProductNotFoundException("Produto não encontrado")
+            throw ProductNotFoundException("Produto não encontrado com id $productId")
         }
 
         logger.info("Get product in $time with id: $productId")
@@ -100,5 +101,25 @@ class ProductService(private val productRepository: IProductRepository) {
 
         logger.info("[TRANSACTIONAL] Updated product in time $time with id: $productId")
         return updatedProduct
+    }
+
+    @Transactional
+    fun buy(productList: List<BuyDTO>) {
+        val timeTaken = measureTime {
+            for (product in productList) {
+                val buyProduct = this.getById(product.id)
+                if (!buyProduct.isActive) {
+                    throw FailedBuyException("Produto com id ${product.id} não está disponivel para compra")
+                }
+
+                if (!productRepository.buy(product)) {
+                    throw FailedBuyException("Falha ao comprar produto com id ${product.id}, estoque insuficiente")
+                }
+            }
+        }
+
+        val time = timeTaken.toString(DurationUnit.MILLISECONDS, 2)
+
+        logger.info("[TRANSACTIONAL] Buy product(s) in time $time with products [${productList.joinToString { "id: ${it.id} qtd: ${it.quantity}" }}]")
     }
 }

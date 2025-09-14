@@ -1,6 +1,7 @@
 package br.com.gabrielfigueiredol.api_products.api
 
 import br.com.gabrielfigueiredol.api_products.domain.Product
+import br.com.gabrielfigueiredol.api_products.dto.BuyDTO
 import br.com.gabrielfigueiredol.api_products.dto.CreateProductDTO
 import br.com.gabrielfigueiredol.api_products.dto.UpdateProductDTO
 import br.com.gabrielfigueiredol.api_products.service.ProductService
@@ -47,5 +48,11 @@ class ProductApi(private val productService: ProductService) {
     fun update(@PathVariable id: String, @Valid @RequestBody productDTO: UpdateProductDTO): ResponseEntity<Product> {
         val product = productService.update(id, productDTO)
         return ResponseEntity.status(HttpStatus.OK).body(product)
+    }
+
+    @PatchMapping("/buy")
+    fun buy(@RequestBody buyList: List<BuyDTO>): ResponseEntity<Void> {
+        productService.buy(buyList)
+        return ResponseEntity.noContent().build()
     }
 }
